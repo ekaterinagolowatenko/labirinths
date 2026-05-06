@@ -22,49 +22,58 @@ import java.util.Map;
         );
 
         public static void main(String[] args) {
+            // 1. Режим без аргументов
+            if (args.length == 0) {
+                System.out.println("Available solvers:");
+                System.out.println("- dijkstra");
+                System.out.println("- astar");
+                return;
+            }
+
             if (args.length != 5) {
+                System.err.println("Error: Wrong number of arguments.");
                 System.err.println("Usage: <algorithm> <input_file> <output_file> <height> <width>");
-                createEmptyFile(args.length > 2 ? args[2] : "output.txt");
                 return;
             }
 
             String algoName = args[0];
             String inputFile = args[1];
             String outputFile = args[2];
-            int height = Integer.parseInt(args[3]);
-            int width = Integer.parseInt(args[4]);
+
+            int height;
+            int width;
+
+            try {
+                height = Integer.parseInt(args[3]);
+                width = Integer.parseInt(args[4]);
+            } catch (NumberFormatException e) {
+                System.err.println("Error: Height and width must be integers.");
+                createEmptyFile(outputFile);
+                return;
+            }
 
             Pathfinder solver = SOLVERS.get(algoName.toLowerCase());
+            if (solver == null) {
+                System.err.println("Error: Unknown algorithm " + algoName);
+                createEmptyFile(outputFile);
+                return;
+            }
 
             try {
                 Maze maze = MazeReader.read(inputFile, height, width);
-                System.out.println();
-                for (int r = 0; r < maze.getHeight(); r++) {
-                    for (int c = 0; c < maze.getWidth(); c++) {
-                        System.out.print(maze.getCell(r, c).getSymbol());
-                    }
-                    System.out.println();
-                }
-                System.out.println();
-                System.out.println("Maze loaded. Start: " + maze.getStart() + ", Finish: " + maze.getFinish());
-
                 List<Point> path = solver.findPath(maze);
-
-                if (path.isEmpty()) {
-                    System.out.println("нуть не найден.");
-                } else {
-                    System.out.println("путь найден, длина: " + (path.size() - 1));
-                }
 
                 MazeWriter.write(outputFile, maze, path);
 
             } catch (IOException | MazeFormatException e) {
-                System.err.println("ошибка: " + e.getMessage());
+                System.err.println("Error: " + e.getMessage());
                 createEmptyFile(outputFile);
             }
         }
 
         private static void createEmptyFile(String path) {
-            try (FileWriter fw = new FileWriter(path)) { } catch (IOException ignored) {}
+            try (FileWriter fw = new FileWriter(path)) {
+            } catch (IOException ignored) {
+            }
         }
     }

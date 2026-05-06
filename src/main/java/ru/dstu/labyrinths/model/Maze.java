@@ -20,8 +20,6 @@ public class Maze {
         grid[row][col] = cell;
 
         if (cell == Cell.START) {
-            System.out.println(row);
-            System.out.println(col);
             start = new Point(row, col);
         } else if (cell == Cell.FINISH) {
             finish = new Point(row, col);

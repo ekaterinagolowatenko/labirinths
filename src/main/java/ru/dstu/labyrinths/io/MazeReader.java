@@ -16,7 +16,6 @@ public class MazeReader {
         try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) { // 3. Открыли try
             for (int r = 0; r < height; r++) {
                 String line = reader.readLine();
-                System.out.println(line);
                 if (line == null) throw new MazeFormatException("...");
 
                 if (line.length() < width) {
